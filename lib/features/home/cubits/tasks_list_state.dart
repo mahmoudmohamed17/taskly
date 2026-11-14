@@ -10,7 +10,7 @@ final class TasksListLoading extends TasksListState {
 
 final class TasksListLoaded extends TasksListState {
   final List<TaskModel> tasks;
-  final TaskCategory? activeCategory;
+  final ProjectCategory? activeCategory;
 
   const TasksListLoaded({
     required this.tasks,

@@ -6,14 +6,14 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/models/attachment_model.dart';
 import '../../../../core/models/task_attachment_input.dart';
-import '../../../../core/repositories/task_repository.dart';
+import '../../../../core/repositories/project_repository.dart';
 import '../../../../core/utils/enums.dart';
 
 part 'edit_memory_state.dart';
 
 @injectable
 class EditMemoryCubit extends Cubit<EditMemoryState> {
-  final TaskRepository _repo;
+  final ProjectRepository _repo;
   List<AttachmentModel> _keptAttachments = [];
   final List<TaskAttachmentInput> _selectedAttachments = [];
   Set<int> _initialAttachmentIds = {};
@@ -39,7 +39,7 @@ class EditMemoryCubit extends Cubit<EditMemoryState> {
     required int id,
     required String title,
     required String description,
-    required TaskCategory category,
+    required ProjectCategory category,
   }) async {
     emit(const EditMemoryLoading());
     final result = await _repo.updateTaskWithAttachments(

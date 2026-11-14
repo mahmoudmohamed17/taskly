@@ -1,13 +1,14 @@
 import 'package:drift/drift.dart';
 
 import '../utils/enums.dart';
-import 'daos/tasks_dao.dart';
-import 'tables/attachments.dart';
-import 'tables/tasks.dart';
+import 'daos/projects_dao.dart';
+import 'tables/attachments_table.dart';
+import 'tables/projects_table.dart';
+import 'tables/tasks_table.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Tasks, Attachments], daos: [TasksDao])
+@DriftDatabase(tables: [Tasks, Attachments, Projects], daos: [ProjectsDao])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 

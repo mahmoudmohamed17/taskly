@@ -8,9 +8,9 @@ import '../utils/enums.dart';
 import '../utils/extensions.dart';
 
 class TaskCategorySelectionWidget extends StatefulWidget {
-  final TaskCategory? initialCategory;
+  final ProjectCategory? initialCategory;
 
-  final Function(TaskCategory category) onSelected;
+  final Function(ProjectCategory category) onSelected;
   final Color? gridItemColor;
 
   const new({
@@ -32,7 +32,7 @@ class _TaskCategorySelectionWidgetState extends State<TaskCategorySelectionWidge
     super.initState();
 
     if (widget.initialCategory != null) {
-      _selectedIndex = ValueNotifier<int?>(TaskCategory.values.indexOf(widget.initialCategory!));
+      _selectedIndex = ValueNotifier<int?>(ProjectCategory.values.indexOf(widget.initialCategory!));
     } else {
       _selectedIndex = ValueNotifier<int?>(null);
     }
@@ -64,7 +64,7 @@ class _TaskCategorySelectionWidgetState extends State<TaskCategorySelectionWidge
         crossAxisSpacing: 8.w,
         childAspectRatio: 1.2.sp,
       ),
-      itemCount: TaskCategory.values.length,
+      itemCount: ProjectCategory.values.length,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
@@ -74,9 +74,9 @@ class _TaskCategorySelectionWidgetState extends State<TaskCategorySelectionWidge
           return GestureDetector(
             onTap: () {
               _selectedIndex.value = index;
-              widget.onSelected.call(TaskCategory.values[index]);
+              widget.onSelected.call(ProjectCategory.values[index]);
             },
-            child: _category(context, category: TaskCategory.values[index], isActive: value == index),
+            child: _category(context, category: ProjectCategory.values[index], isActive: value == index),
           );
         },
       ),
@@ -85,7 +85,7 @@ class _TaskCategorySelectionWidgetState extends State<TaskCategorySelectionWidge
 
   Widget _category(
     BuildContext context, {
-    required TaskCategory category,
+    required ProjectCategory category,
     bool isActive = false,
   }) {
     return AnimatedContainer(

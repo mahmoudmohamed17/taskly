@@ -5,14 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/models/task_attachment_input.dart';
-import '../../../core/repositories/task_repository.dart';
+import '../../../core/repositories/project_repository.dart';
 import '../../../core/utils/enums.dart';
 
 part 'add_task_state.dart';
 
 @injectable
 class AddTaskCubit extends Cubit<AddTaskState> {
-  final TaskRepository _repo;
+  final ProjectRepository _repo;
   final List<TaskAttachmentInput> _selectedAttachments = [];
 
   AddTaskCubit(this._repo) : super(const AddTaskInitial());
@@ -51,7 +51,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
   Future<void> addMemory({
     required String title,
     required String description,
-    required TaskCategory category,
+    required ProjectCategory category,
     List<TaskAttachmentInput>? attachments,
   }) async {
     emit(const AddTaskLoading());

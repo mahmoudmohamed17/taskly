@@ -4,7 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/app_colors.dart';
 import 'app_strings.dart';
 
-enum TaskCategory {
+enum ProjectCategory {
   medical(
     icon: Icons.medical_services_outlined,
     label: AppStrings.categoriesMedical,
@@ -36,7 +36,11 @@ enum TaskCategory {
     categoryColors: AppCategoryColors.other,
   );
 
-  const TaskCategory({required this.icon, required this.label, required this.categoryColors});
+  const ProjectCategory({
+    required this.icon,
+    required this.label,
+    required this.categoryColors,
+  });
 
   /// The icon that visually represents this category.
   final IconData icon;

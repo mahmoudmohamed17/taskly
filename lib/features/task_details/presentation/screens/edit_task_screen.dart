@@ -29,7 +29,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _title;
   late final TextEditingController _description;
-  late TaskCategory _selectedCategory;
+  late ProjectCategory _selectedCategory;
   final ValueNotifier<bool> _isModelUpdated = ValueNotifier(false);
 
   @override

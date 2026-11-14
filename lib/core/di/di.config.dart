@@ -25,9 +25,9 @@ import '../cubits/app_flow_cubit.dart' as _i49;
 import '../cubits/theme_cubit.dart' as _i525;
 import '../cubits/voice_recording_cubit.dart' as _i1068;
 import '../database/app_database.dart' as _i982;
-import '../database/daos/tasks_dao.dart' as _i897;
-import '../repositories/task_repository.dart' as _i626;
-import '../repositories/task_repository_impl.dart' as _i30;
+import '../database/daos/projects_dao.dart' as _i369;
+import '../repositories/project_repository.dart' as _i798;
+import '../repositories/project_repository_impl.dart' as _i557;
 import '../services/attachment_file_service.dart' as _i159;
 import '../services/voice_recording_service.dart' as _i262;
 import '../utils/shared_prefs_helper.dart' as _i964;
@@ -60,29 +60,29 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1068.VoiceRecordingCubit>(
       () => _i1068.VoiceRecordingCubit(gh<_i262.VoiceRecordingService>()),
     );
-    gh.lazySingleton<_i897.TasksDao>(
-      () => modules.memoriesDao(gh<_i982.AppDatabase>()),
+    gh.lazySingleton<_i369.ProjectsDao>(
+      () => modules.projectsDao(gh<_i982.AppDatabase>()),
     );
-    gh.lazySingleton<_i626.TaskRepository>(
-      () => _i30.TaskRepositoryImpl(
-        gh<_i897.TasksDao>(),
+    gh.lazySingleton<_i798.ProjectRepository>(
+      () => _i557.ProjectRepositoryImpl(
+        gh<_i369.ProjectsDao>(),
         gh<_i159.AttachmentFileService>(),
       ),
     );
     gh.factory<_i898.AddTaskCubit>(
-      () => _i898.AddTaskCubit(gh<_i626.TaskRepository>()),
+      () => _i898.AddTaskCubit(gh<_i798.ProjectRepository>()),
     );
     gh.factory<_i453.TasksListCubit>(
-      () => _i453.TasksListCubit(gh<_i626.TaskRepository>()),
+      () => _i453.TasksListCubit(gh<_i798.ProjectRepository>()),
     );
     gh.factory<_i51.SearchCubit>(
-      () => _i51.SearchCubit(gh<_i626.TaskRepository>()),
+      () => _i51.SearchCubit(gh<_i798.ProjectRepository>()),
     );
     gh.factory<_i112.EditMemoryCubit>(
-      () => _i112.EditMemoryCubit(gh<_i626.TaskRepository>()),
+      () => _i112.EditMemoryCubit(gh<_i798.ProjectRepository>()),
     );
     gh.factory<_i991.MemoryDetailsCubit>(
-      () => _i991.MemoryDetailsCubit(gh<_i626.TaskRepository>()),
+      () => _i991.MemoryDetailsCubit(gh<_i798.ProjectRepository>()),
     );
     return this;
   }

@@ -7,7 +7,7 @@ import '../../../../core/utils/enums.dart';
 import '../../../../core/utils/extensions.dart';
 
 class CategoriesBar extends StatefulWidget {
-  final Function(TaskCategory? category) onCategoryChanged;
+  final Function(ProjectCategory? category) onCategoryChanged;
 
   const CategoriesBar({super.key, required this.onCategoryChanged});
 
@@ -18,12 +18,12 @@ class CategoriesBar extends StatefulWidget {
 class _CategoriesBarState extends State<CategoriesBar> {
   final ValueNotifier<int?> _current = ValueNotifier(null);
 
-  List<TaskCategory> get _categories => [
-    TaskCategory.medical,
-    TaskCategory.financial,
-    TaskCategory.friends,
-    TaskCategory.family,
-    TaskCategory.personal,
+  List<ProjectCategory> get _categories => [
+    ProjectCategory.medical,
+    ProjectCategory.financial,
+    ProjectCategory.friends,
+    ProjectCategory.family,
+    ProjectCategory.personal,
   ];
 
   @override
@@ -51,7 +51,7 @@ class _CategoriesBarState extends State<CategoriesBar> {
     );
   }
 
-  Widget _bagde(BuildContext context, {required TaskCategory category, bool isActive = false}) {
+  Widget _bagde(BuildContext context, {required ProjectCategory category, bool isActive = false}) {
     return AnimatedContainer(
       duration: AppMotion.fast,
       decoration: BoxDecoration(

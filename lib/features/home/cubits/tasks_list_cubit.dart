@@ -5,21 +5,21 @@ import 'package:injectable/injectable.dart';
 
 import '../../../config/error_handler/error_handler.dart';
 import '../../../core/models/task_model.dart';
-import '../../../core/repositories/task_repository.dart';
+import '../../../core/repositories/project_repository.dart';
 import '../../../core/utils/enums.dart';
 
 part 'tasks_list_state.dart';
 
 @injectable
 class TasksListCubit extends Cubit<TasksListState> {
-  final TaskRepository _repo;
+  final ProjectRepository _repo;
   StreamSubscription<Result<List<TaskModel>>>? _sub;
 
   TasksListCubit(this._repo) : super(const TasksListLoading());
 
   /// Starts watching memories, optionally filtered by [category].
   /// Safe to call multiple times — cancels any previous subscription first.
-  void watch({TaskCategory? category}) {
+  void watch({ProjectCategory? category}) {
     _sub?.cancel();
     emit(const TasksListLoading());
 

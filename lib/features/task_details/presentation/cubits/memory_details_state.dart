@@ -14,7 +14,7 @@ final class MemoryDetailsLoaded extends MemoryDetailsState {
   const MemoryDetailsLoaded({required this.memory});
 }
 
-/// Emitted when [TaskRepository.deleteTask] succeeds, or when the watched
+/// Emitted when [ProjectRepository.deleteTask] succeeds, or when the watched
 /// memory disappears from the DB (e.g. deleted from another screen).
 /// The UI should respond by navigating back.
 final class MemoryDetailsDeleted extends MemoryDetailsState {

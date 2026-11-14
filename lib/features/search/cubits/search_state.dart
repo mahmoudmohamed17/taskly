@@ -18,7 +18,7 @@ final class SearchLoading extends SearchState {
 final class SearchLoaded extends SearchState {
   final List<TaskModel> results;
   final String query;
-  final TaskCategory? activeCategory;
+  final ProjectCategory? activeCategory;
 
   const SearchLoaded({
     required this.results,
@@ -30,7 +30,7 @@ final class SearchLoaded extends SearchState {
 /// A query was executed but returned zero results.
 final class SearchEmpty extends SearchState {
   final String query;
-  final TaskCategory? activeCategory;
+  final ProjectCategory? activeCategory;
 
   const SearchEmpty({required this.query, this.activeCategory});
 }

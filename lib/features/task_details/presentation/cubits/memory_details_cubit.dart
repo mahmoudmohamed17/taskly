@@ -5,13 +5,13 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../config/error_handler/error_handler.dart';
 import '../../../../core/models/task_model.dart';
-import '../../../../core/repositories/task_repository.dart';
+import '../../../../core/repositories/project_repository.dart';
 
 part 'memory_details_state.dart';
 
 @injectable
 class MemoryDetailsCubit extends Cubit<MemoryDetailsState> {
-  final TaskRepository _repo;
+  final ProjectRepository _repo;
   StreamSubscription<Result<TaskModel?>>? _sub;
 
   MemoryDetailsCubit(this._repo) : super(const MemoryDetailsLoading());

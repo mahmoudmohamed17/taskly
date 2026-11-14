@@ -25,7 +25,7 @@ class _TaskCreationBottomSheetState extends State<TaskCreationBottomSheet> {
   late final TextEditingController _title;
   late final TextEditingController _description;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  TaskCategory? _selectedCategory;
+  ProjectCategory? _selectedCategory;
   final ValueNotifier<bool?> _isCategorySelected = ValueNotifier(null);
 
   @override

@@ -10,7 +10,7 @@ class TaskModel {
   final int id;
   final String title;
   final String description;
-  final TaskCategory category;
+  final ProjectCategory category;
   final List<AttachmentModel> attachments;
   final DateTime creationDate;
   final DateTime? lastUpdateDate;
@@ -20,7 +20,7 @@ class TaskModel {
     required this.title,
     required this.description,
     required this.creationDate,
-    this.category = TaskCategory.other,
+    this.category = ProjectCategory.other,
     this.attachments = const [],
     this.lastUpdateDate,
   });
@@ -29,7 +29,7 @@ class TaskModel {
     int id = 1,
     String title = 'Sample Memory',
     String description = 'This is a mock memory description used for preview and testing purposes.',
-    TaskCategory category = TaskCategory.other,
+    ProjectCategory category = ProjectCategory.other,
     List<AttachmentModel> attachments = const [],
   }) {
     return TaskModel(
@@ -46,7 +46,7 @@ class TaskModel {
     int? id,
     String? title,
     String? description,
-    TaskCategory? category,
+    ProjectCategory? category,
     DateTime? creationDate,
     DateTime? lastUpdateDate,
   }) {
@@ -70,7 +70,7 @@ final mockMemories = [
     id: 1,
     title: 'Ahmed\'s Birthday',
     description: 'Ahmed\'s birthday is on March 15th. He loves chocolate cake and anything related to football.',
-    category: TaskCategory.friends,
+    category: ProjectCategory.friends,
     creationDate: DateTime(2024, 1, 10),
     lastUpdateDate: DateTime(2024, 6),
   ),
@@ -78,14 +78,14 @@ final mockMemories = [
     id: 2,
     title: 'Monthly Rent Payment',
     description: 'Rent is due on the 1st of every month. Amount: 5,500 EGP. Transfer to account 0123456789.',
-    category: TaskCategory.financial,
+    category: ProjectCategory.financial,
     creationDate: DateTime(2024, 2),
   ),
   TaskModel(
     id: 3,
     title: 'Mom\'s Medication',
     description: 'Mom takes Concor 5mg every morning after breakfast and Lipitor 20mg at night before sleep.',
-    category: TaskCategory.family,
+    category: ProjectCategory.family,
     creationDate: DateTime(2024, 3, 20),
     lastUpdateDate: DateTime(2024, 9, 5),
   ),
@@ -93,14 +93,14 @@ final mockMemories = [
     id: 4,
     title: 'Annual Blood Test',
     description: 'Schedule yearly blood work: CBC, lipid panel, blood sugar, and thyroid levels. Last done: Jan 2024.',
-    category: TaskCategory.medical,
+    category: ProjectCategory.medical,
     creationDate: DateTime(2024, 1, 15),
   ),
   TaskModel(
     id: 5,
     title: 'Book Reading Goal',
     description: 'Goal: read 12 books this year. Currently on book 7 — "Atomic Habits" by James Clear.',
-    category: TaskCategory.personal,
+    category: ProjectCategory.personal,
     creationDate: DateTime(2024),
     lastUpdateDate: DateTime(2024, 8, 12),
   ),
@@ -115,7 +115,7 @@ final mockMemories = [
     title: 'Sara\'s Allergy',
     description:
         'Sara is allergic to penicillin and shellfish. Always remind her before ordering food or prescribing medicine.',
-    category: TaskCategory.family,
+    category: ProjectCategory.family,
     creationDate: DateTime(2023, 11, 22),
     lastUpdateDate: DateTime(2024, 2, 18),
   ),
@@ -123,7 +123,7 @@ final mockMemories = [
     id: 8,
     title: 'Emergency Fund',
     description: 'Emergency fund target: 50,000 EGP. Currently saved: 32,000 EGP. Monthly contribution: 2,000 EGP.',
-    category: TaskCategory.financial,
+    category: ProjectCategory.financial,
     creationDate: DateTime(2024, 5, 10),
   ),
 ];

@@ -12,8 +12,8 @@ TaskModel _$TaskModelFromJson(Map<String, dynamic> json) => TaskModel(
   description: json['description'] as String,
   creationDate: DateTime.parse(json['creationDate'] as String),
   category:
-      $enumDecodeNullable(_$TaskCategoryEnumMap, json['category']) ??
-      TaskCategory.other,
+      $enumDecodeNullable(_$ProjectCategoryEnumMap, json['category']) ??
+      ProjectCategory.other,
   attachments:
       (json['attachments'] as List<dynamic>?)
           ?.map((e) => AttachmentModel.fromJson(e as Map<String, dynamic>))
@@ -28,17 +28,17 @@ Map<String, dynamic> _$TaskModelToJson(TaskModel instance) => <String, dynamic>{
   'id': instance.id,
   'title': instance.title,
   'description': instance.description,
-  'category': _$TaskCategoryEnumMap[instance.category]!,
+  'category': _$ProjectCategoryEnumMap[instance.category]!,
   'attachments': instance.attachments,
   'creationDate': instance.creationDate.toIso8601String(),
   'lastUpdateDate': instance.lastUpdateDate?.toIso8601String(),
 };
 
-const _$TaskCategoryEnumMap = {
-  TaskCategory.medical: 'medical',
-  TaskCategory.financial: 'financial',
-  TaskCategory.family: 'family',
-  TaskCategory.friends: 'friends',
-  TaskCategory.personal: 'personal',
-  TaskCategory.other: 'other',
+const _$ProjectCategoryEnumMap = {
+  ProjectCategory.medical: 'medical',
+  ProjectCategory.financial: 'financial',
+  ProjectCategory.family: 'family',
+  ProjectCategory.friends: 'friends',
+  ProjectCategory.personal: 'personal',
+  ProjectCategory.other: 'other',
 };

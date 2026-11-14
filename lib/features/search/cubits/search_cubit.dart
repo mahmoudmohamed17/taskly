@@ -5,20 +5,20 @@ import 'package:injectable/injectable.dart';
 
 import '../../../config/error_handler/error_handler.dart';
 import '../../../core/models/task_model.dart';
-import '../../../core/repositories/task_repository.dart';
+import '../../../core/repositories/project_repository.dart';
 import '../../../core/utils/enums.dart';
 
 part 'search_state.dart';
 
 @injectable
 class SearchCubit extends Cubit<SearchState> {
-  final TaskRepository _repo;
+  final ProjectRepository _repo;
 
   StreamSubscription<Result<List<TaskModel>>>? _sub;
   Timer? _debounce;
 
   String _query = '';
-  TaskCategory? _category;
+  ProjectCategory? _category;
 
   SearchCubit(this._repo) : super(const SearchInitial());
 
@@ -31,7 +31,7 @@ class SearchCubit extends Cubit<SearchState> {
   }
 
   /// Called when the user picks a category tag. Searches immediately.
-  void onCategoryChanged(TaskCategory? category) {
+  void onCategoryChanged(ProjectCategory? category) {
     _category = category;
     _debounce?.cancel();
     _search();

@@ -6,38 +6,43 @@ import 'package:injectable/injectable.dart';
 
 import '../../config/error_handler/error_handler.dart';
 import '../database/app_database.dart';
-import '../database/daos/tasks_dao.dart';
+import '../database/daos/projects_dao.dart';
 import '../models/attachment_model.dart';
 import '../models/task_attachment_input.dart';
 import '../models/task_model.dart';
 import '../services/attachment_file_service.dart';
 import '../utils/arabic_normalizer.dart';
 import '../utils/enums.dart';
-import 'task_repository.dart';
+import 'project_repository.dart';
 
-@LazySingleton(as: TaskRepository)
-class TaskRepositoryImpl implements TaskRepository {
-  final TasksDao _dao;
+@LazySingleton(as: ProjectRepository)
+class ProjectRepositoryImpl implements ProjectRepository {
+  final ProjectsDao _dao;
   final AttachmentFileService _fileService;
 
-  new(this._dao, this._fileService);
+  ProjectRepositoryImpl(this._dao, this._fileService);
 
   @override
   Future<Result<int>> addAttachment({
     required int memoryId,
     required TaskAttachmentInput attachment,
-  }) => _attempt(
-    () => _dao.insertAttachment(
-      AttachmentsCompanion.insert(
-        taskId: memoryId,
-        type: attachment.type,
-        fileName: attachment.name,
-        relativePath: attachment.file.path,
-        sizeBytes: Value(attachment.sizeBytes),
-      ),
-    ),
-    (error) => AppError.memoryAttachmentFailed(cause: error),
-  );
+  }) => _attempt(() async {
+    final relativePath = await _fileService.save(attachment.file);
+    try {
+      return await _dao.insertAttachment(
+        AttachmentsCompanion.insert(
+          projectId: memoryId,
+          type: attachment.type,
+          fileName: attachment.name,
+          relativePath: relativePath,
+          sizeBytes: Value(attachment.sizeBytes),
+        ),
+      );
+    } catch (_) {
+      await _fileService.delete(relativePath);
+      rethrow;
+    }
+  }, (error) => AppError.memoryAttachmentFailed(cause: error));
 
   @override
   Future<Result<List<int>>> addAttachments({
@@ -54,7 +59,7 @@ class TaskRepositoryImpl implements TaskRepository {
         savedPaths.add(relativePath);
         entries.add(
           AttachmentsCompanion.insert(
-            taskId: memoryId,
+            projectId: memoryId,
             type: attachment.type,
             relativePath: relativePath,
             fileName: attachment.name,
@@ -73,14 +78,16 @@ class TaskRepositoryImpl implements TaskRepository {
   Future<Result<int>> addTask({
     required String title,
     String description = '',
-    required TaskCategory category,
+    required ProjectCategory category,
+    String? coverImage,
   }) => _attempt(
-    () => _dao.insertTask(
-      TasksCompanion.insert(
-        title: title.trim(),
+    () => _dao.insertProject(
+      ProjectsCompanion.insert(
+        name: title.trim(),
         description: Value(description.trim()),
-        normalizedText: Value(_searchText(title, description)),
         category: category,
+        coverImage: Value(coverImage),
+        normalizedText: Value(_searchText(title, description)),
       ),
     ),
     (error) => AppError.memorySaveFailed(cause: error),
@@ -88,7 +95,7 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Result<Unit>> deleteTask(int id) => _attempt(() async {
-    final paths = await _dao.deleteTask(id);
+    final paths = await _dao.deleteProject(id);
     await _fileService.deleteAll(paths);
     return unit;
   }, (error) => AppError.memoryDeleteFailed(cause: error));
@@ -105,16 +112,18 @@ class TaskRepositoryImpl implements TaskRepository {
     required int id,
     required String title,
     required String description,
-    required TaskCategory category,
+    required ProjectCategory category,
+    String? coverImage,
   }) => _attempt(
     () async {
-      await _dao.updateTask(
+      await _dao.updateProject(
         id,
-        TasksCompanion(
-          title: Value(title.trim()),
+        ProjectsCompanion(
+          name: Value(title.trim()),
           description: Value(description.trim()),
-          normalizedText: Value(_searchText(title, description)),
           category: Value(category),
+          coverImage: coverImage != null ? Value(coverImage) : const Value.absent(),
+          normalizedText: Value(_searchText(title, description)),
           updatedAt: Value(DateTime.now()),
         ),
       );
@@ -128,9 +137,10 @@ class TaskRepositoryImpl implements TaskRepository {
     required int id,
     required String title,
     required String description,
-    required TaskCategory category,
+    required ProjectCategory category,
     required List<TaskAttachmentInput> additions,
     required List<int> removals,
+    String? coverImage,
   }) => _attempt(() async {
     final savedPaths = <String>[];
     late final List<String> removedPaths;
@@ -141,7 +151,7 @@ class TaskRepositoryImpl implements TaskRepository {
         savedPaths.add(relativePath);
         entries.add(
           AttachmentsCompanion.insert(
-            taskId: id,
+            projectId: id,
             type: attachment.type,
             relativePath: relativePath,
             fileName: attachment.name,
@@ -150,13 +160,14 @@ class TaskRepositoryImpl implements TaskRepository {
         );
       }
 
-      removedPaths = await _dao.updateTaskWithAttachments(
-        taskId: id,
-        task: TasksCompanion(
-          title: Value(title.trim()),
+      removedPaths = await _dao.updateProjectWithAttachments(
+        projectId: id,
+        project: ProjectsCompanion(
+          name: Value(title.trim()),
           description: Value(description.trim()),
-          normalizedText: Value(_searchText(title, description)),
           category: Value(category),
+          coverImage: coverImage != null ? Value(coverImage) : const Value.absent(),
+          normalizedText: Value(_searchText(title, description)),
           updatedAt: Value(DateTime.now()),
         ),
         additions: entries,
@@ -171,7 +182,7 @@ class TaskRepositoryImpl implements TaskRepository {
   }, (error) => AppError.memoryUpdateFailed(cause: error));
 
   @override
-  Stream<Result<List<TaskModel>>> watchTasks({TaskCategory? category, String query = ''}) {
+  Stream<Result<List<TaskModel>>> watchTasks({ProjectCategory? category, String query = ''}) {
     return _watch(
       _dao
           .watchAll(
@@ -188,6 +199,64 @@ class TaskRepositoryImpl implements TaskRepository {
     _dao.watchOne(id).map((d) => d == null ? null : _toModel(d)),
     (error) => AppError.storageReadFailed(cause: error),
   );
+
+  // ── Child Tasks Functionality ──────────────────────────────────────────────
+
+  @override
+  Stream<Result<List<TaskRow>>> watchTasksForProject(int projectId) => _watch(
+    _dao.watchTasksForProject(projectId),
+    (error) => AppError.storageReadFailed(cause: error),
+  );
+
+  @override
+  Future<Result<int>> addTaskItem({
+    required int projectId,
+    required String title,
+    String description = '',
+  }) => _attempt(
+    () => _dao.insertTask(
+      TasksCompanion.insert(
+        projectId: projectId,
+        title: title.trim(),
+        description: Value(description.trim()),
+      ),
+    ),
+    (error) => AppError.memorySaveFailed(cause: error),
+  );
+
+  @override
+  Future<Result<Unit>> toggleTaskItem({
+    required int taskId,
+    required bool isDone,
+  }) => _attempt(() async {
+    await _dao.toggleTaskDone(taskId, isDone);
+    return unit;
+  }, (error) => AppError.memoryUpdateFailed(cause: error));
+
+  @override
+  Future<Result<Unit>> updateTaskItem({
+    required int taskId,
+    required String title,
+    String description = '',
+  }) => _attempt(() async {
+    await _dao.updateTask(
+      taskId,
+      TasksCompanion(
+        title: Value(title.trim()),
+        description: Value(description.trim()),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+    return unit;
+  }, (error) => AppError.memoryUpdateFailed(cause: error));
+
+  @override
+  Future<Result<Unit>> deleteTaskItem(int taskId) => _attempt(() async {
+    await _dao.deleteTask(taskId);
+    return unit;
+  }, (error) => AppError.memoryDeleteFailed(cause: error));
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
 
   Future<Result<T>> _attempt<T>(Future<T> Function() action, AppError Function(Object) fallback) async {
     try {
@@ -207,28 +276,27 @@ class TaskRepositoryImpl implements TaskRepository {
     ),
   );
 
-  // Helpers
   String _searchText(String title, String body) => ArabicNormalizer.normalize('$title $body');
 
-  TaskModel _toModel(TaskWithDetails d) {
-    final model = d.task;
-    final attachments = d.attachments.map((item) => _toAttachment(item)).toList();
+  TaskModel _toModel(ProjectWithDetails d) {
+    final project = d.project;
+    final attachments = d.attachments.map(_toAttachment).toList();
 
     return TaskModel(
-      id: model.id,
-      title: model.title,
-      description: model.description,
+      id: project.id,
+      title: project.name,
+      description: project.description ?? '',
       attachments: attachments,
-      category: model.category,
-      creationDate: model.createdAt,
-      lastUpdateDate: model.updatedAt,
+      category: project.category,
+      creationDate: project.createdAt,
+      lastUpdateDate: project.updatedAt,
     );
   }
 
-  AttachmentModel _toAttachment(Attachment a) {
+  AttachmentModel _toAttachment(AttachmentRow a) {
     return AttachmentModel(
       attachmentId: a.id,
-      memoryId: a.taskId,
+      memoryId: a.projectId,
       fileName: a.fileName,
       type: a.type,
       sizeBytes: a.sizeBytes,
