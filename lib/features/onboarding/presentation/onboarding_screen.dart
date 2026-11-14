@@ -38,8 +38,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onNext() {
     _controller.nextPage(
-      duration: AppMotion.slow,
-      curve: AppMotion.pulse,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.fastOutSlowIn,
     );
   }
 

@@ -5,6 +5,7 @@ import '../../../../core/utils/extensions.dart';
 class PushDrawerScaffold extends StatefulWidget {
   final Widget drawer;
   final Widget child;
+
   /// Indicates how much width of the screen the drawer would take. The value
   /// must be between 0 and 1.
   final double widthFactor;
@@ -85,7 +86,7 @@ class PushDrawerScaffoldState extends State<PushDrawerScaffold> with SingleTicke
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: close,
-                          child: Container(color: Colors.black45.withValues(alpha: 0.4)),
+                          child: Container(color: Colors.black26),
                         ),
                       ),
                   ],
