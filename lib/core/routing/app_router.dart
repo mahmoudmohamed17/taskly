@@ -23,10 +23,9 @@ class AppRouter {
   static final GoRouter router = _createRouter();
 
   static GoRouter _createRouter() {
-    final appFlowCubit = getIt<AppFlowCubit>();
+    final AppFlowCubit appFlowCubit = getIt<AppFlowCubit>();
 
     return GoRouter(
-      // Re-evaluates redirect every time AppFlowCubit emits a new state.
       refreshListenable: GoRouterListenableBuilder(appFlowCubit.stream),
       redirect: (context, state) => appFlowCubit.resolveRedirect(state.matchedLocation),
       routes: [
