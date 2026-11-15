@@ -75,7 +75,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }, (error) => AppError.memoryAttachmentFailed(cause: error));
 
   @override
-  Future<Result<int>> addTask({
+  Future<Result<int>> addProject({
     required String title,
     String description = '',
     required ProjectCategory category,
@@ -94,7 +94,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   );
 
   @override
-  Future<Result<Unit>> deleteTask(int id) => _attempt(() async {
+  Future<Result<Unit>> deleteProject(int id) => _attempt(() async {
     final paths = await _dao.deleteProject(id);
     await _fileService.deleteAll(paths);
     return unit;
@@ -108,7 +108,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }, (error) => AppError.memoryAttachmentFailed(cause: error));
 
   @override
-  Future<Result<Unit>> updateTask({
+  Future<Result<Unit>> updateProject({
     required int id,
     required String title,
     required String description,
@@ -133,7 +133,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   );
 
   @override
-  Future<Result<Unit>> updateTaskWithAttachments({
+  Future<Result<Unit>> updateProjectWithAttachments({
     required int id,
     required String title,
     required String description,
@@ -182,7 +182,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }, (error) => AppError.memoryUpdateFailed(cause: error));
 
   @override
-  Stream<Result<List<TaskModel>>> watchTasks({ProjectCategory? category, String query = ''}) {
+  Stream<Result<List<TaskModel>>> watchProjects({ProjectCategory? category, String query = ''}) {
     return _watch(
       _dao
           .watchAll(
@@ -195,7 +195,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Stream<Result<TaskModel?>> watchTask(int id) => _watch(
+  Stream<Result<TaskModel?>> watchProject(int id) => _watch(
     _dao.watchOne(id).map((d) => d == null ? null : _toModel(d)),
     (error) => AppError.storageReadFailed(cause: error),
   );

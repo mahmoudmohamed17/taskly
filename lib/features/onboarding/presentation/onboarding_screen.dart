@@ -18,16 +18,9 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  late final PageController _controller;
-  late final ValueNotifier<int> _currentIndexNotifier;
+  late final PageController _controller = PageController();
+  late final ValueNotifier<int> _currentIndexNotifier = ValueNotifier<int>(0);
   final List<OnboardingModel> _items = OnboardingModel.onboardingList();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = PageController();
-    _currentIndexNotifier = ValueNotifier<int>(0);
-  }
 
   @override
   void dispose() {

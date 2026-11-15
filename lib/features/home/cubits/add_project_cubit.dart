@@ -8,21 +8,21 @@ import '../../../core/models/task_attachment_input.dart';
 import '../../../core/repositories/project_repository.dart';
 import '../../../core/utils/enums.dart';
 
-part 'add_task_state.dart';
+part 'add_project_state.dart';
 
 @injectable
-class AddTaskCubit extends Cubit<AddTaskState> {
+class AddProjectCubit extends Cubit<AddProjectState> {
   final ProjectRepository _repo;
   final List<TaskAttachmentInput> _selectedAttachments = [];
 
-  AddTaskCubit(this._repo) : super(const AddTaskInitial());
+  AddProjectCubit(this._repo) : super(const AddProjectInitial());
 
   Future<void> pickAttachments() async {
     final List<PlatformFile> files = await FilePicker.pickFiles();
 
     if (files.isEmpty) return;
 
-    emit(const AddTaskAttachmentsLoading());
+    emit(const AddProjectAttachmentsLoading());
 
     for (final file in files) {
       final path = file.path;
@@ -39,33 +39,33 @@ class AddTaskCubit extends Cubit<AddTaskState> {
         ),
       );
     }
-    emit(AddTaskAttachmentsUpdated(_selectedAttachments));
+    emit(AddProjectAttachmentsUpdated(_selectedAttachments));
   }
 
   Future<void> removeAttachment(TaskAttachmentInput input) async {
     _selectedAttachments.removeWhere((item) => item == input);
-    emit(AddTaskAttachmentsUpdated(_selectedAttachments));
+    emit(AddProjectAttachmentsUpdated(_selectedAttachments));
   }
 
-  /// Inserts a new memory and emits [AddTaskSuccess] with the generated id.
-  Future<void> addMemory({
+  /// Inserts a new memory and emits [AddProjectSuccess] with the generated id.
+  Future<void> addProject({
     required String title,
     required String description,
     required ProjectCategory category,
     List<TaskAttachmentInput>? attachments,
   }) async {
-    emit(const AddTaskLoading());
-    final result = await _repo.addTask(
+    emit(const AddProjectLoading());
+    final result = await _repo.addProject(
       title: title,
       description: description,
       category: category,
     );
     await result.fold(
-      (error) async => emit(AddTaskError(error.messageKey)),
+      (error) async => emit(AddProjectError(error.messageKey)),
       (id) async {
         addAttachments(id);
         _selectedAttachments.clear();
-        emit(AddTaskSuccess(newMemoryId: id));
+        emit(AddProjectSuccess(projectId: id));
       },
     );
   }
@@ -81,7 +81,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
     final hasError = attachmentsResult.fold((_) => true, (_) => false);
     if (hasError) {
       attachmentsResult.fold(
-        (error) => emit(AddTaskError(error.messageKey)),
+        (error) => emit(AddProjectError(error.messageKey)),
         (_) {},
       );
       return;
@@ -99,14 +99,14 @@ class AddTaskCubit extends Cubit<AddTaskState> {
       attachment: attachment,
     );
     result.fold(
-      (error) => emit(AddTaskError(error.messageKey)),
+      (error) => emit(AddProjectError(error.messageKey)),
       (_) {},
     );
   }
 
-  /// Resets to [AddTaskInitial] so the form can be reused in the same session.
+  /// Resets to [AddProjectInitial] so the form can be reused in the same session.
   void reset() {
     _selectedAttachments.clear();
-    emit(const AddTaskInitial());
+    emit(const AddProjectInitial());
   }
 }

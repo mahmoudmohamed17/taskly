@@ -42,7 +42,7 @@ class EditMemoryCubit extends Cubit<EditMemoryState> {
     required ProjectCategory category,
   }) async {
     emit(const EditMemoryLoading());
-    final result = await _repo.updateTaskWithAttachments(
+    final result = await _repo.updateProjectWithAttachments(
       id: id,
       title: title,
       description: description,

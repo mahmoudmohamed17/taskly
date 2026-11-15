@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/home/cubits/tasks_list_cubit.dart';
+import '../../features/home/cubits/projects_list_cubit.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/task_details/presentation/cubits/edit_memory_cubit.dart';
 import '../../features/task_details/presentation/cubits/memory_details_cubit.dart';
@@ -36,7 +36,7 @@ class AppRouter {
         _route(
           AppRoutes.home,
           builder: (context, state) => BlocProvider(
-            create: (context) => getIt<TasksListCubit>()..watch(),
+            create: (context) => getIt<ProjectsListCubit>()..watch(),
             child: const HomeScreen(),
           ),
         ),

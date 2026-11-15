@@ -8,18 +8,18 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/models/task_attachment_input.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../cubits/add_task_cubit.dart';
-import 'task_input_attachment_widget.dart';
+import '../../cubits/add_project_cubit.dart';
+import 'project_input_attachment.dart';
 
-class TaskAttachmentsWidget extends StatelessWidget {
-  const TaskAttachmentsWidget({super.key});
+class ProjectAttachments extends StatelessWidget {
+  const ProjectAttachments({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AddTaskCubit, AddTaskState>(
-      buildWhen: (_, state) => state is AddTaskAttachmentsUpdated || state is AddTaskInitial,
+    return BlocBuilder<AddProjectCubit, AddProjectState>(
+      buildWhen: (_, state) => state is AddProjectAttachmentsUpdated || state is AddProjectInitial,
       builder: (context, state) {
-        final List<TaskAttachmentInput> attachments = state is AddTaskAttachmentsUpdated ? state.attachments : [];
+        final List<TaskAttachmentInput> attachments = state is AddProjectAttachmentsUpdated ? state.attachments : [];
         if (attachments.isEmpty) return _empty(context);
 
         return _filled(context, attachments);
@@ -41,7 +41,7 @@ class TaskAttachmentsWidget extends StatelessWidget {
               style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
             ),
             GestureDetector(
-              onTap: () => context.read<AddTaskCubit>().pickAttachments(),
+              onTap: () => context.read<AddProjectCubit>().pickAttachments(),
               child: FaIcon(
                 FontAwesomeIcons.plus,
                 size: 20.sp,
@@ -53,7 +53,7 @@ class TaskAttachmentsWidget extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             spacing: 8,
-            children: attachments.map((item) => TaskInputAttachmentWidget(input: item)).toList(),
+            children: attachments.map((item) => ProjectInputAttachment(input: item)).toList(),
           ),
         ),
       ],
@@ -62,7 +62,7 @@ class TaskAttachmentsWidget extends StatelessWidget {
 
   Widget _empty(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.read<AddTaskCubit>().pickAttachments(),
+      onTap: () => context.read<AddProjectCubit>().pickAttachments(),
       child: DottedBorder(
         options: RoundedRectDottedBorderOptions(
           radius: Radius.circular(16.r),

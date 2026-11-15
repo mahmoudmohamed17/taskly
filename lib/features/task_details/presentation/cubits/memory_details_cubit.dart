@@ -22,7 +22,7 @@ class MemoryDetailsCubit extends Cubit<MemoryDetailsState> {
     _sub?.cancel();
     emit(const MemoryDetailsLoading());
 
-    _sub = _repo.watchTask(id).listen(
+    _sub = _repo.watchProject(id).listen(
       (result) {
         if (isClosed) return;
         result.fold(
@@ -41,7 +41,7 @@ class MemoryDetailsCubit extends Cubit<MemoryDetailsState> {
 
   /// Permanently deletes the memory and all its attachments.
   Future<void> deleteMemory(int id) async {
-    final result = await _repo.deleteTask(id);
+    final result = await _repo.deleteProject(id);
     result.fold(
       (error) => emit(MemoryDetailsError(error.messageKey)),
       (_) => emit(const MemoryDetailsDeleted()),

@@ -49,7 +49,7 @@ class PushDrawerScaffoldState extends State<PushDrawerScaffold> with SingleTicke
 
     return GestureDetector(
       onHorizontalDragUpdate: (d) {
-        _c.value += (d.primaryDelta! * sign) / drawerW;
+        _c.value = (_c.value + (d.primaryDelta! * sign) / drawerW).clamp(0.0, 1.0);
       },
       onHorizontalDragEnd: (d) {
         final v = d.primaryVelocity! * sign;
@@ -59,24 +59,33 @@ class PushDrawerScaffoldState extends State<PushDrawerScaffold> with SingleTicke
           _c.value > 0.5 ? open() : close();
         }
       },
-      child: Stack(
-        children: [
-          // Drawer sits underneath, at the start edge (right in RTL)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SizedBox(
-              width: drawerW,
-              height: double.infinity,
-              child: widget.drawer,
-            ),
-          ),
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) {
+          final drawerOffset = sign * (_c.value - 1) * drawerW;
+          final pageOffset = sign * drawerW * _c.value;
 
-          // Page on top, pushed aside
-          AnimatedBuilder(
-            animation: _c,
-            builder: (context, child) {
-              return Transform.translate(
-                offset: Offset(sign * drawerW * _c.value, 0),
+          return Stack(
+            children: [
+              // Drawer: slides in from off-screen, pushing the page
+              Offstage(
+                offstage: _c.value == 0,
+                child: Transform.translate(
+                  offset: Offset(drawerOffset, 0),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SizedBox(
+                      width: drawerW,
+                      height: double.infinity,
+                      child: widget.drawer,
+                    ),
+                  ),
+                ),
+              ),
+
+              // Page: pushed aside by the drawer
+              Transform.translate(
+                offset: Offset(pageOffset, 0),
                 child: Stack(
                   children: [
                     child!,
@@ -91,14 +100,13 @@ class PushDrawerScaffoldState extends State<PushDrawerScaffold> with SingleTicke
                       ),
                   ],
                 ),
-              );
-            },
-            child: Material(
-              // elevation: 8,
-              child: widget.child,
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
+        child: Material(
+          child: widget.child,
+        ),
       ),
     );
   }

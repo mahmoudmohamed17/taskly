@@ -5,12 +5,12 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../../core/models/task_attachment_input.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../cubits/add_task_cubit.dart';
+import '../../cubits/add_project_cubit.dart';
 
-class TaskInputAttachmentWidget extends StatelessWidget {
+class ProjectInputAttachment extends StatelessWidget {
   final TaskAttachmentInput input;
 
-  const TaskInputAttachmentWidget({super.key, required this.input});
+  const ProjectInputAttachment({super.key, required this.input});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class TaskInputAttachmentWidget extends StatelessWidget {
             alignment: Alignment.topRight,
             child: GestureDetector(
               onTap: () async {
-                await context.read<AddTaskCubit>().removeAttachment(input);
+                await context.read<AddProjectCubit>().removeAttachment(input);
               },
               child: CircleAvatar(
                 backgroundColor: Colors.white38,

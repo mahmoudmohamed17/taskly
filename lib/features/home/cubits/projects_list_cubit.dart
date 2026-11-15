@@ -8,25 +8,25 @@ import '../../../core/models/task_model.dart';
 import '../../../core/repositories/project_repository.dart';
 import '../../../core/utils/enums.dart';
 
-part 'tasks_list_state.dart';
+part 'projects_list_state.dart';
 
 @injectable
-class TasksListCubit extends Cubit<TasksListState> {
+class ProjectsListCubit extends Cubit<ProjectsListState> {
   final ProjectRepository _repo;
   StreamSubscription<Result<List<TaskModel>>>? _sub;
 
-  TasksListCubit(this._repo) : super(const TasksListLoading());
+  ProjectsListCubit(this._repo) : super(const ProjectsListLoading());
 
   /// Starts watching memories, optionally filtered by [category].
   /// Safe to call multiple times — cancels any previous subscription first.
   void watch({ProjectCategory? category}) {
     _sub?.cancel();
-    emit(const TasksListLoading());
+    emit(const ProjectsListLoading());
 
-    _sub = _repo.watchTasks(category: category).listen((result) {
+    _sub = _repo.watchProjects(category: category).listen((result) {
       result.fold(
-        (error) => emit(TasksListError(error.messageKey)),
-        (list) => emit(TasksListLoaded(tasks: list, activeCategory: category)),
+        (error) => emit(ProjectsListError(error.messageKey)),
+        (list) => emit(ProjectsListLoaded(projects: list, activeCategory: category)),
       );
     });
   }

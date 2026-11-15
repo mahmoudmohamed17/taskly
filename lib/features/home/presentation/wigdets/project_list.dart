@@ -9,37 +9,37 @@ import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/models/task_model.dart';
 import '../../../../core/widgets/task_item.dart';
-import '../../cubits/tasks_list_cubit.dart';
-import 'tasks_list_header.dart';
+import '../../cubits/projects_list_cubit.dart';
+import 'projects_list_header.dart';
 import '../../../../core/widgets/skeletonizer_widget.dart';
 
-class TasksList extends StatelessWidget {
-  const TasksList({super.key});
+class ProjectsList extends StatelessWidget {
+  const ProjectsList({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TasksListCubit, TasksListState>(
+    return BlocBuilder<ProjectsListCubit, ProjectsListState>(
       builder: (context, state) {
         return switch (state) {
-          TasksListLoading() => _buildLoading(context),
-          TasksListLoaded(tasks:final memories) => _buildLoaded(context, memories),
-          TasksListError(:final message) => _buildError(context, message),
+          ProjectsListLoading() => _buildLoading(context),
+          ProjectsListLoaded(:final projects) => _buildLoaded(context, projects),
+          ProjectsListError(:final message) => _buildError(context, message),
         };
       },
     );
   }
 
-  Widget _buildLoaded(BuildContext context, List<TaskModel> memories) {
-    if (memories.isEmpty) return _empty(context);
+  Widget _buildLoaded(BuildContext context, List<TaskModel> projects) {
+    if (projects.isEmpty) return _empty(context);
 
     return Column(
       spacing: 12.h,
       mainAxisSize: MainAxisSize.min,
       children: [
-        TasksListHeader(count: memories.length),
+        ProjectsListHeader(count: projects.length),
         Column(
           spacing: 8.h,
-          children: memories
+          children: projects
               .take(7)
               .map(
                 (item) => TaskItem(item: item),
@@ -56,7 +56,7 @@ class TasksList extends StatelessWidget {
         spacing: 12.h,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const TasksListHeader(),
+          const ProjectsListHeader(),
           ...List.generate(3, (_) => TaskItem(item: TaskModel.mock())),
         ],
       ),

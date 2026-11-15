@@ -8,22 +8,22 @@ import '../utils/enums.dart';
 
 abstract class ProjectRepository {
   // ── Project Streams / Reads ────────────────────────────────────────────────
-  Stream<Result<List<TaskModel>>> watchTasks({
+  Stream<Result<List<TaskModel>>> watchProjects({
     ProjectCategory? category,
     String query = '',
   });
 
-  Stream<Result<TaskModel?>> watchTask(int id);
+  Stream<Result<TaskModel?>> watchProject(int id);
 
   // ── Project Writes ─────────────────────────────────────────────────────────
-  Future<Result<int>> addTask({
+  Future<Result<int>> addProject({
     required String title,
     String description = '',
     required ProjectCategory category,
     String? coverImage,
   });
 
-  Future<Result<Unit>> updateTask({
+  Future<Result<Unit>> updateProject({
     required int id,
     required String title,
     required String description,
@@ -31,7 +31,7 @@ abstract class ProjectRepository {
     String? coverImage,
   });
 
-  Future<Result<Unit>> updateTaskWithAttachments({
+  Future<Result<Unit>> updateProjectWithAttachments({
     required int id,
     required String title,
     required String description,
@@ -41,7 +41,7 @@ abstract class ProjectRepository {
     String? coverImage,
   });
 
-  Future<Result<Unit>> deleteTask(int id);
+  Future<Result<Unit>> deleteProject(int id);
 
   // ── Attachments ────────────────────────────────────────────────────────────
   Future<Result<int>> addAttachment({

@@ -14,8 +14,8 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
-import '../../features/home/cubits/add_task_cubit.dart' as _i898;
-import '../../features/home/cubits/tasks_list_cubit.dart' as _i453;
+import '../../features/home/cubits/add_project_cubit.dart' as _i388;
+import '../../features/home/cubits/projects_list_cubit.dart' as _i595;
 import '../../features/search/cubits/search_cubit.dart' as _i51;
 import '../../features/task_details/presentation/cubits/edit_memory_cubit.dart'
     as _i112;
@@ -69,11 +69,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i159.AttachmentFileService>(),
       ),
     );
-    gh.factory<_i898.AddTaskCubit>(
-      () => _i898.AddTaskCubit(gh<_i798.ProjectRepository>()),
+    gh.factory<_i388.AddProjectCubit>(
+      () => _i388.AddProjectCubit(gh<_i798.ProjectRepository>()),
     );
-    gh.factory<_i453.TasksListCubit>(
-      () => _i453.TasksListCubit(gh<_i798.ProjectRepository>()),
+    gh.factory<_i595.ProjectsListCubit>(
+      () => _i595.ProjectsListCubit(gh<_i798.ProjectRepository>()),
     );
     gh.factory<_i51.SearchCubit>(
       () => _i51.SearchCubit(gh<_i798.ProjectRepository>()),

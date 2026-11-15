@@ -6,11 +6,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../cubits/add_task_cubit.dart';
+import '../../cubits/add_project_cubit.dart';
 import 'home_drawer.dart';
 import '../wigdets/home_header.dart';
 import '../wigdets/home_search_field.dart';
-import '../wigdets/tasks_list.dart';
+import '../wigdets/project_list.dart';
 import '../wigdets/task_creation_bottom_sheet.dart';
 import 'push_drawer_scaffold.dart';
 
@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       16.verticalSpace,
                       const HomeSearchField(),
                       16.verticalSpace,
-                      const TasksList(),
+                      const ProjectsList(),
                       64.verticalSpace,
                     ],
                   ),
@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
         reverseDuration: Duration(milliseconds: 600),
       ),
       builder: (_) => BlocProvider(
-        create: (_) => getIt<AddTaskCubit>(),
+        create: (_) => getIt<AddProjectCubit>(),
         child: const TaskCreationBottomSheet(),
       ),
     );

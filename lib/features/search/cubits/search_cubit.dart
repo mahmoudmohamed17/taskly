@@ -65,7 +65,7 @@ class SearchCubit extends Cubit<SearchState> {
     _sub?.cancel();
     emit(const SearchLoading());
 
-    _sub = _repo.watchTasks(query: _query, category: _category).listen(
+    _sub = _repo.watchProjects(query: _query, category: _category).listen(
       (result) {
         if (isClosed) return;
         result.fold(

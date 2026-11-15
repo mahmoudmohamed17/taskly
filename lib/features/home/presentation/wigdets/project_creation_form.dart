@@ -6,12 +6,12 @@ import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/custom_text_form_field.dart';
 
-class TaskCreationForm extends StatelessWidget {
+class ProjectCreationForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController title;
   final TextEditingController description;
 
-  const TaskCreationForm({
+  const ProjectCreationForm({
     super.key,
     required this.formKey,
     required this.title,
