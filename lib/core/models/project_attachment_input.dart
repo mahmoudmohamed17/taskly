@@ -2,8 +2,8 @@ import 'dart:io';
 
 import '../utils/enums.dart';
 
-class TaskAttachmentInput {
-  const TaskAttachmentInput({
+class ProjectAttachmentInput {
+  const ProjectAttachmentInput({
     required this.file,
     required this.name,
     required this.type,

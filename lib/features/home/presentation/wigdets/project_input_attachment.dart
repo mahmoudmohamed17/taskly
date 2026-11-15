@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../../../../core/models/task_attachment_input.dart';
+import '../../../../core/models/project_attachment_input.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../cubits/add_project_cubit.dart';
 
 class ProjectInputAttachment extends StatelessWidget {
-  final TaskAttachmentInput input;
+  final ProjectAttachmentInput input;
 
   const ProjectInputAttachment({super.key, required this.input});
 

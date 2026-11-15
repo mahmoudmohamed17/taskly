@@ -34,7 +34,7 @@ final class AddProjectAttachmentsLoading extends AddProjectState {
 }
 
 final class AddProjectAttachmentsUpdated extends AddProjectState {
-  final List<TaskAttachmentInput> attachments;
+  final List<ProjectAttachmentInput> attachments;
 
   const AddProjectAttachmentsUpdated(this.attachments);
 }

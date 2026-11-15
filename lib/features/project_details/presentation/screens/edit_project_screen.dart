@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/models/task_model.dart';
+import '../../../../core/models/project_model.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_toast.dart';
 import '../../../../core/utils/enums.dart';
@@ -12,20 +12,20 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../../../core/widgets/task_category_selection_widget.dart';
-import '../cubits/edit_memory_cubit.dart';
+import '../cubits/edit_project_cubit.dart';
 import '../wigdets/editable_attachments_widget.dart';
 import '../wigdets/update_task_form.dart';
 
-class EditTaskScreen extends StatefulWidget {
-  final TaskModel model;
+class EditProjectScreen extends StatefulWidget {
+  final ProjectModel model;
 
-  const EditTaskScreen({super.key, required this.model});
+  const EditProjectScreen({super.key, required this.model});
 
   @override
-  State<EditTaskScreen> createState() => _EditTaskScreenState();
+  State<EditProjectScreen> createState() => _EditProjectScreenState();
 }
 
-class _EditTaskScreenState extends State<EditTaskScreen> {
+class _EditProjectScreenState extends State<EditProjectScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _title;
   late final TextEditingController _description;
@@ -35,19 +35,19 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<EditMemoryCubit>().initializeAttachments(widget.model.attachments);
+    context.read<EditProjectCubit>().initializeAttachments(widget.model.attachments);
     _selectedCategory = widget.model.category;
-    _title = TextEditingController(text: widget.model.title)..addListener(_checkIfUpdated);
+    _title = TextEditingController(text: widget.model.name)..addListener(_checkIfUpdated);
     _description = TextEditingController(text: widget.model.description)..addListener(_checkIfUpdated);
   }
 
   void _checkIfUpdated() {
-    final titleChanged = _title.text.trim() != widget.model.title.trim();
+    final titleChanged = _title.text.trim() != widget.model.name.trim();
     final descriptionChanged = _description.text.trim() != widget.model.description.trim();
     final categoryChanged = _selectedCategory != widget.model.category;
 
     final hasChanges =
-        titleChanged || descriptionChanged || categoryChanged || context.read<EditMemoryCubit>().hasAttachmentChanges;
+        titleChanged || descriptionChanged || categoryChanged || context.read<EditProjectCubit>().hasAttachmentChanges;
     final isNotEmpty = _title.text.trim().isNotEmpty && _description.text.trim().isNotEmpty;
 
     _isModelUpdated.value = hasChanges && isNotEmpty;
@@ -56,7 +56,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   void _onUpdate() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    context.read<EditMemoryCubit>().updateMemory(
+    context.read<EditProjectCubit>().updateMemory(
       id: widget.model.id,
       title: _title.text.trim(),
       description: _description.text.trim(),
@@ -74,14 +74,14 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<EditMemoryCubit, EditMemoryState>(
+    return BlocListener<EditProjectCubit, EditProjectState>(
       listener: (context, state) {
         if (state is EditAttachmentsUpdated) {
           _checkIfUpdated();
-        } else if (state is EditMemorySuccess) {
+        } else if (state is EditProjectSuccess) {
           context.pop();
           AppToast.success(context.tr(AppStrings.editTaskUpdatedSuccessfully));
-        } else if (state is EditMemoryError) {
+        } else if (state is EditProjectError) {
           AppToast.error(context.tr(AppStrings.errorTaskUpdateFailed));
         }
       },

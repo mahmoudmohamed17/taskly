@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../../core/models/project_model.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../../../core/models/task_model.dart';
-import '../../../../core/widgets/task_item.dart';
+import '../../../../core/widgets/project_card.dart';
 import '../../cubits/projects_list_cubit.dart';
 import 'projects_list_header.dart';
 import '../../../../core/widgets/skeletonizer_widget.dart';
@@ -29,7 +29,7 @@ class ProjectsList extends StatelessWidget {
     );
   }
 
-  Widget _buildLoaded(BuildContext context, List<TaskModel> projects) {
+  Widget _buildLoaded(BuildContext context, List<ProjectModel> projects) {
     if (projects.isEmpty) return _empty(context);
 
     return Column(
@@ -42,7 +42,7 @@ class ProjectsList extends StatelessWidget {
           children: projects
               .take(7)
               .map(
-                (item) => TaskItem(item: item),
+                (item) => ProjectCard(item: item),
               )
               .toList(),
         ),
@@ -57,7 +57,7 @@ class ProjectsList extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const ProjectsListHeader(),
-          ...List.generate(3, (_) => TaskItem(item: TaskModel.mock())),
+          ...List.generate(3, (_) => ProjectCard(item: ProjectModel.mock())),
         ],
       ),
     );

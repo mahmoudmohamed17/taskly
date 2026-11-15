@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../../../../core/models/task_attachment_input.dart';
+import '../../../../core/models/project_attachment_input.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../cubits/add_project_cubit.dart';
@@ -19,7 +19,7 @@ class ProjectAttachments extends StatelessWidget {
     return BlocBuilder<AddProjectCubit, AddProjectState>(
       buildWhen: (_, state) => state is AddProjectAttachmentsUpdated || state is AddProjectInitial,
       builder: (context, state) {
-        final List<TaskAttachmentInput> attachments = state is AddProjectAttachmentsUpdated ? state.attachments : [];
+        final List<ProjectAttachmentInput> attachments = state is AddProjectAttachmentsUpdated ? state.attachments : [];
         if (attachments.isEmpty) return _empty(context);
 
         return _filled(context, attachments);
@@ -27,7 +27,7 @@ class ProjectAttachments extends StatelessWidget {
     );
   }
 
-  Widget _filled(BuildContext context, List<TaskAttachmentInput> attachments) {
+  Widget _filled(BuildContext context, List<ProjectAttachmentInput> attachments) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

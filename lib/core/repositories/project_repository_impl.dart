@@ -8,7 +8,8 @@ import '../../config/error_handler/error_handler.dart';
 import '../database/app_database.dart';
 import '../database/daos/projects_dao.dart';
 import '../models/attachment_model.dart';
-import '../models/task_attachment_input.dart';
+import '../models/project_model.dart';
+import '../models/project_attachment_input.dart';
 import '../models/task_model.dart';
 import '../services/attachment_file_service.dart';
 import '../utils/arabic_normalizer.dart';
@@ -24,14 +25,14 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   @override
   Future<Result<int>> addAttachment({
-    required int memoryId,
-    required TaskAttachmentInput attachment,
+    required int projectId,
+    required ProjectAttachmentInput attachment,
   }) => _attempt(() async {
     final relativePath = await _fileService.save(attachment.file);
     try {
       return await _dao.insertAttachment(
         AttachmentsCompanion.insert(
-          projectId: memoryId,
+          projectId: projectId,
           type: attachment.type,
           fileName: attachment.name,
           relativePath: relativePath,
@@ -46,8 +47,8 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   @override
   Future<Result<List<int>>> addAttachments({
-    required int memoryId,
-    required List<TaskAttachmentInput> attachments,
+    required int projectId,
+    required List<ProjectAttachmentInput> attachments,
   }) => _attempt(() async {
     if (attachments.isEmpty) return <int>[];
 
@@ -59,7 +60,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
         savedPaths.add(relativePath);
         entries.add(
           AttachmentsCompanion.insert(
-            projectId: memoryId,
+            projectId: projectId,
             type: attachment.type,
             relativePath: relativePath,
             fileName: attachment.name,
@@ -114,34 +115,25 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required String description,
     required ProjectCategory category,
     String? coverImage,
-  }) => _attempt(
-    () async {
-      await _dao.updateProject(
-        id,
-        ProjectsCompanion(
-          name: Value(title.trim()),
-          description: Value(description.trim()),
-          category: Value(category),
-          coverImage: coverImage != null ? Value(coverImage) : const Value.absent(),
-          normalizedText: Value(_searchText(title, description)),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-      return unit;
-    },
-    (error) => AppError.memoryUpdateFailed(cause: error),
-  );
-
-  @override
-  Future<Result<Unit>> updateProjectWithAttachments({
-    required int id,
-    required String title,
-    required String description,
-    required ProjectCategory category,
-    required List<TaskAttachmentInput> additions,
-    required List<int> removals,
-    String? coverImage,
+    List<ProjectAttachmentInput> additions = const [],
+    List<int> removals = const [],
   }) => _attempt(() async {
+    final projectCompanion = ProjectsCompanion(
+      name: Value(title.trim()),
+      description: Value(description.trim()),
+      category: Value(category),
+      coverImage: coverImage != null ? Value(coverImage) : const Value.absent(),
+      normalizedText: Value(_searchText(title, description)),
+      updatedAt: Value(DateTime.now()),
+    );
+
+    // If there are no attachment changes, perform a simple project update.
+    if (additions.isEmpty && removals.isEmpty) {
+      await _dao.updateProject(id, projectCompanion);
+      return unit;
+    }
+
+    // Atomic update with staged attachments
     final savedPaths = <String>[];
     late final List<String> removedPaths;
     try {
@@ -162,14 +154,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
       removedPaths = await _dao.updateProjectWithAttachments(
         projectId: id,
-        project: ProjectsCompanion(
-          name: Value(title.trim()),
-          description: Value(description.trim()),
-          category: Value(category),
-          coverImage: coverImage != null ? Value(coverImage) : const Value.absent(),
-          normalizedText: Value(_searchText(title, description)),
-          updatedAt: Value(DateTime.now()),
-        ),
+        project: projectCompanion,
         additions: entries,
         removals: removals,
       );
@@ -182,31 +167,25 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }, (error) => AppError.memoryUpdateFailed(cause: error));
 
   @override
-  Stream<Result<List<TaskModel>>> watchProjects({ProjectCategory? category, String query = ''}) {
+  Stream<Result<List<ProjectModel>>> watchProjects({ProjectCategory? category, String query = ''}) {
     return _watch(
       _dao
           .watchAll(
             category: category,
             normalizedQuery: ArabicNormalizer.normalize(query),
           )
-          .map((list) => list.map(_toModel).toList()),
+          .map((list) => list.map(_toProject).toList()),
       (error) => AppError.storageReadFailed(cause: error),
     );
   }
 
   @override
-  Stream<Result<TaskModel?>> watchProject(int id) => _watch(
-    _dao.watchOne(id).map((d) => d == null ? null : _toModel(d)),
+  Stream<Result<ProjectModel?>> watchProject(int id) => _watch(
+    _dao.watchOne(id).map((d) => d == null ? null : _toProject(d)),
     (error) => AppError.storageReadFailed(cause: error),
   );
 
   // ── Child Tasks Functionality ──────────────────────────────────────────────
-
-  @override
-  Stream<Result<List<TaskRow>>> watchTasksForProject(int projectId) => _watch(
-    _dao.watchTasksForProject(projectId),
-    (error) => AppError.storageReadFailed(cause: error),
-  );
 
   @override
   Future<Result<int>> addTaskItem({
@@ -278,18 +257,32 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   String _searchText(String title, String body) => ArabicNormalizer.normalize('$title $body');
 
-  TaskModel _toModel(ProjectWithDetails d) {
+  ProjectModel _toProject(ProjectWithDetails d) {
     final project = d.project;
     final attachments = d.attachments.map(_toAttachment).toList();
+    final tasks = d.tasks.map(_toTask).toList();
 
-    return TaskModel(
+    return ProjectModel(
       id: project.id,
-      title: project.name,
+      name: project.name,
       description: project.description ?? '',
       attachments: attachments,
+      tasks: tasks,
       category: project.category,
       creationDate: project.createdAt,
       lastUpdateDate: project.updatedAt,
+    );
+  }
+
+  TaskModel _toTask(TaskRow t) {
+    return TaskModel(
+      id: t.id,
+      projectId: t.projectId,
+      title: t.title,
+      description: t.description,
+      isDone: t.isDone,
+      creationDate: t.createdAt,
+      lastUpdateDate: t.updatedAt,
     );
   }
 

@@ -1,19 +1,18 @@
 import 'package:dartz/dartz.dart';
 
 import '../../config/error_handler/error_handler.dart';
-import '../database/app_database.dart';
-import '../models/task_attachment_input.dart';
-import '../models/task_model.dart';
+import '../models/project_model.dart';
+import '../models/project_attachment_input.dart';
 import '../utils/enums.dart';
 
 abstract class ProjectRepository {
   // ── Project Streams / Reads ────────────────────────────────────────────────
-  Stream<Result<List<TaskModel>>> watchProjects({
+  Stream<Result<List<ProjectModel>>> watchProjects({
     ProjectCategory? category,
     String query = '',
   });
 
-  Stream<Result<TaskModel?>> watchProject(int id);
+  Stream<Result<ProjectModel?>> watchProject(int id);
 
   // ── Project Writes ─────────────────────────────────────────────────────────
   Future<Result<int>> addProject({
@@ -29,36 +28,26 @@ abstract class ProjectRepository {
     required String description,
     required ProjectCategory category,
     String? coverImage,
-  });
-
-  Future<Result<Unit>> updateProjectWithAttachments({
-    required int id,
-    required String title,
-    required String description,
-    required ProjectCategory category,
-    required List<TaskAttachmentInput> additions,
-    required List<int> removals,
-    String? coverImage,
+    List<ProjectAttachmentInput> additions = const [],
+    List<int> removals = const [],
   });
 
   Future<Result<Unit>> deleteProject(int id);
 
   // ── Attachments ────────────────────────────────────────────────────────────
   Future<Result<int>> addAttachment({
-    required int memoryId,
-    required TaskAttachmentInput attachment,
+    required int projectId,
+    required ProjectAttachmentInput attachment,
   });
 
   Future<Result<List<int>>> addAttachments({
-    required int memoryId,
-    required List<TaskAttachmentInput> attachments,
+    required int projectId,
+    required List<ProjectAttachmentInput> attachments,
   });
 
   Future<Result<Unit>> removeAttachment(int attachmentId);
 
-  // ── Child Tasks Functionality ──────────────────────────────────────────────
-  Stream<Result<List<TaskRow>>> watchTasksForProject(int projectId);
-
+  // ── Child Tasks Mutations ──────────────────────────────────────────────────
   Future<Result<int>> addTaskItem({
     required int projectId,
     required String title,

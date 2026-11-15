@@ -4,10 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../../../../core/models/task_attachment_input.dart';
+import '../../../../core/models/project_attachment_input.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
-import '../cubits/edit_memory_cubit.dart';
+import '../cubits/edit_project_cubit.dart';
 import 'attachment_item.dart';
 
 class EditableAttachmentsWidget extends StatelessWidget {
@@ -15,10 +15,10 @@ class EditableAttachmentsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<EditMemoryCubit, EditMemoryState>(
+    return BlocBuilder<EditProjectCubit, EditProjectState>(
       buildWhen: (previous, current) => current is EditAttachmentsUpdated || previous is EditAttachmentsUpdated,
       builder: (context, state) {
-        final cubit = context.read<EditMemoryCubit>();
+        final cubit = context.read<EditProjectCubit>();
         final existing = state is EditAttachmentsUpdated ? state.keptAttachments : cubit.keptAttachments;
         final pending = state is EditAttachmentsUpdated ? state.selectedAttachments : cubit.selectedAttachments;
 
@@ -56,7 +56,7 @@ class EditableAttachmentsWidget extends StatelessWidget {
     );
   }
 
-  Widget _header(BuildContext context, EditMemoryCubit cubit) {
+  Widget _header(BuildContext context, EditProjectCubit cubit) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -88,8 +88,8 @@ class EditableAttachmentsWidget extends StatelessWidget {
 
   Widget _pendingAttachment(
     BuildContext context,
-    TaskAttachmentInput item,
-    EditMemoryCubit cubit,
+    ProjectAttachmentInput item,
+    EditProjectCubit cubit,
   ) {
     return Stack(
       children: [

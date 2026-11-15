@@ -6,37 +6,37 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/models/project_model.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_toast.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
-import '../../../../core/models/task_model.dart';
-import '../cubits/memory_details_cubit.dart';
+import '../cubits/project_details_cubit.dart';
 import '../wigdets/attachments_widget.dart';
 import '../wigdets/description_widget.dart';
 import '../wigdets/details_footer.dart';
 import '../wigdets/details_header.dart';
 
-class TaskDetailsScreen extends StatelessWidget {
-  final TaskModel model;
+class ProjectDetailsScreen extends StatelessWidget {
+  final ProjectModel model;
 
-  const TaskDetailsScreen({super.key, required this.model});
+  const ProjectDetailsScreen({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<MemoryDetailsCubit, MemoryDetailsState>(
+    return BlocListener<ProjectDetailsCubit, ProjectDetailsState>(
       listener: (context, state) {
-        if (state is MemoryDetailsDeleted) {
+        if (state is ProjectDetailsDeleted) {
           context.pop();
           AppToast.info(context.tr(AppStrings.taskDeleted));
-        } else if (state is MemoryDetailsError) {
+        } else if (state is ProjectDetailsError) {
           AppToast.error(context.tr(state.message));
         }
       },
-      child: BlocBuilder<MemoryDetailsCubit, MemoryDetailsState>(
+      child: BlocBuilder<ProjectDetailsCubit, ProjectDetailsState>(
         builder: (context, state) {
-          final current = state is MemoryDetailsLoaded ? state.memory : model;
+          final current = state is ProjectDetailsLoaded ? state.project : model;
 
           return Scaffold(
             appBar: customAppBar(
@@ -45,7 +45,7 @@ class TaskDetailsScreen extends StatelessWidget {
               centerTitle: true,
               actions: [
                 IconButton(
-                  onPressed: () => context.push(AppRoutes.taskEdit, extra: current),
+                  onPressed: () => context.push(AppRoutes.projectEdit, extra: current),
                   icon: FaIcon(
                     FontAwesomeIcons.penToSquare,
                     size: 22.sp,
@@ -54,7 +54,7 @@ class TaskDetailsScreen extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () async {
-                    await context.read<MemoryDetailsCubit>().deleteMemory(model.id);
+                    await context.read<ProjectDetailsCubit>().deleteMemory(model.id);
                   },
                   icon: FaIcon(
                     FontAwesomeIcons.trashCan,
@@ -65,8 +65,8 @@ class TaskDetailsScreen extends StatelessWidget {
               ],
             ),
             body: switch (state) {
-              MemoryDetailsLoading() => _loading(context, current),
-              MemoryDetailsDeleted() => const SizedBox.shrink(),
+              ProjectDetailsLoading() => _loading(context, current),
+              ProjectDetailsDeleted() => const SizedBox.shrink(),
               _ => _loaded(current),
             },
           );
@@ -75,7 +75,7 @@ class TaskDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _loading(BuildContext context, TaskModel current) {
+  Widget _loading(BuildContext context, ProjectModel current) {
     return Skeletonizer(
       effect: ShimmerEffect(
         baseColor: context.colorScheme.outlineVariant,
@@ -86,7 +86,7 @@ class TaskDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _loaded(TaskModel current) {
+  Widget _loaded(ProjectModel current) {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       children: [

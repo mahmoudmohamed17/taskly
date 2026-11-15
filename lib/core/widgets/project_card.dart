@@ -2,19 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/project_model.dart';
 import '../routing/app_routes.dart';
 import '../utils/extensions.dart';
-import '../models/task_model.dart';
 
-class TaskItem extends StatelessWidget {
-  final TaskModel item;
+class ProjectCard extends StatelessWidget {
+  final ProjectModel item;
 
-  const TaskItem({super.key, required this.item});
+  const ProjectCard({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push(AppRoutes.taskDetails, extra: item),
+      onTap: () => context.push(AppRoutes.projectDetails, extra: item),
       child: Card(
         child: ListTile(
           // contentPadding: const EdgeInsets.all(8),
@@ -28,7 +28,7 @@ class TaskItem extends StatelessWidget {
             child: Icon(item.category.icon, color: item.category.categoryColors.base),
           ),
           title: Text(
-            item.title,
+            item.name,
             style: context.textTheme.labelMedium?.copyWith(color: item.category.categoryColors.base),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

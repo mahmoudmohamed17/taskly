@@ -4,34 +4,35 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../config/error_handler/error_handler.dart';
-import '../../../../core/models/task_model.dart';
+import '../../../../core/models/project_model.dart';
 import '../../../../core/repositories/project_repository.dart';
 
-part 'memory_details_state.dart';
+part 'project_details_state.dart';
 
 @injectable
-class MemoryDetailsCubit extends Cubit<MemoryDetailsState> {
+class ProjectDetailsCubit extends Cubit<ProjectDetailsState> {
   final ProjectRepository _repo;
-  StreamSubscription<Result<TaskModel?>>? _sub;
 
-  MemoryDetailsCubit(this._repo) : super(const MemoryDetailsLoading());
+  StreamSubscription<Result<ProjectModel?>>? _sub;
+
+  ProjectDetailsCubit(this._repo) : super(const ProjectDetailsLoading());
 
   /// Starts watching a single memory by [id].
-  /// Emits [MemoryDetailsDeleted] if the memory is removed from elsewhere.
+  /// Emits [ProjectDetailsDeleted] if the memory is removed from elsewhere.
   void watch(int id) {
     _sub?.cancel();
-    emit(const MemoryDetailsLoading());
+    emit(const ProjectDetailsLoading());
 
     _sub = _repo.watchProject(id).listen(
       (result) {
         if (isClosed) return;
         result.fold(
-          (error) => emit(MemoryDetailsError(error.messageKey)),
+          (error) => emit(ProjectDetailsError(error.messageKey)),
           (model) {
             if (model == null) {
-              emit(const MemoryDetailsDeleted());
+              emit(const ProjectDetailsDeleted());
             } else {
-              emit(MemoryDetailsLoaded(memory: model));
+              emit(ProjectDetailsLoaded(project: model));
             }
           },
         );
@@ -43,8 +44,8 @@ class MemoryDetailsCubit extends Cubit<MemoryDetailsState> {
   Future<void> deleteMemory(int id) async {
     final result = await _repo.deleteProject(id);
     result.fold(
-      (error) => emit(MemoryDetailsError(error.messageKey)),
-      (_) => emit(const MemoryDetailsDeleted()),
+      (error) => emit(ProjectDetailsError(error.messageKey)),
+      (_) => emit(const ProjectDetailsDeleted()),
     );
   }
 

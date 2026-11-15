@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../config/error_handler/error_handler.dart';
-import '../../../core/models/task_model.dart';
+import '../../../core/models/project_model.dart';
 import '../../../core/repositories/project_repository.dart';
 import '../../../core/utils/enums.dart';
 
@@ -14,7 +14,7 @@ part 'search_state.dart';
 class SearchCubit extends Cubit<SearchState> {
   final ProjectRepository _repo;
 
-  StreamSubscription<Result<List<TaskModel>>>? _sub;
+  StreamSubscription<Result<List<ProjectModel>>>? _sub;
   Timer? _debounce;
 
   String _query = '';

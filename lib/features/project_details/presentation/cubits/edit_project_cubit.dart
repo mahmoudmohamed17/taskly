@@ -5,23 +5,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/models/attachment_model.dart';
-import '../../../../core/models/task_attachment_input.dart';
+import '../../../../core/models/project_attachment_input.dart';
 import '../../../../core/repositories/project_repository.dart';
 import '../../../../core/utils/enums.dart';
 
-part 'edit_memory_state.dart';
+part 'edit_project_state.dart';
 
 @injectable
-class EditMemoryCubit extends Cubit<EditMemoryState> {
+class EditProjectCubit extends Cubit<EditProjectState> {
   final ProjectRepository _repo;
   List<AttachmentModel> _keptAttachments = [];
-  final List<TaskAttachmentInput> _selectedAttachments = [];
+  final List<ProjectAttachmentInput> _selectedAttachments = [];
   Set<int> _initialAttachmentIds = {};
 
-  EditMemoryCubit(this._repo) : super(const EditMemoryInitial());
+  EditProjectCubit(this._repo) : super(const EditProjectInitial());
 
   List<AttachmentModel> get keptAttachments => List.unmodifiable(_keptAttachments);
-  List<TaskAttachmentInput> get selectedAttachments => List.unmodifiable(_selectedAttachments);
+  List<ProjectAttachmentInput> get selectedAttachments => List.unmodifiable(_selectedAttachments);
 
   bool get hasAttachmentChanges =>
       !_keptAttachments.map((item) => item.attachmentId).toSet().containsAll(_initialAttachmentIds) ||
@@ -41,8 +41,8 @@ class EditMemoryCubit extends Cubit<EditMemoryState> {
     required String description,
     required ProjectCategory category,
   }) async {
-    emit(const EditMemoryLoading());
-    final result = await _repo.updateProjectWithAttachments(
+    emit(const EditProjectLoading());
+    final result = await _repo.updateProject(
       id: id,
       title: title,
       description: description,
@@ -53,26 +53,26 @@ class EditMemoryCubit extends Cubit<EditMemoryState> {
       ).toList(),
     );
     result.fold(
-      (error) => emit(EditMemoryError(error.messageKey)),
+      (error) => emit(EditProjectError(error.messageKey)),
       (_) {
         _selectedAttachments.clear();
-        emit(const EditMemorySuccess());
+        emit(const EditProjectSuccess());
       },
     );
   }
 
   Future<void> pickAttachments() async {
-    if (state is EditMemoryLoading) return;
+    if (state is EditProjectLoading) return;
 
     final files = await FilePicker.pickFiles();
-    if (files.isEmpty || state is EditMemoryLoading) return;
+    if (files.isEmpty || state is EditProjectLoading) return;
 
     for (final file in files) {
       final path = file.path;
       if (path == null || _selectedAttachments.any((item) => item.file.path == path)) continue;
       final size = await file.length();
       _selectedAttachments.add(
-        TaskAttachmentInput(
+        ProjectAttachmentInput(
           file: File(path),
           name: file.name,
           type: AttachmentType.fromExtension(file.extension),
@@ -84,13 +84,13 @@ class EditMemoryCubit extends Cubit<EditMemoryState> {
   }
 
   void removeExistingAttachment(int attachmentId) {
-    if (state is EditMemoryLoading) return;
+    if (state is EditProjectLoading) return;
     _keptAttachments.removeWhere((item) => item.attachmentId == attachmentId);
     _emitAttachmentsUpdated();
   }
 
-  void removeSelectedAttachment(TaskAttachmentInput input) {
-    if (state is EditMemoryLoading) return;
+  void removeSelectedAttachment(ProjectAttachmentInput input) {
+    if (state is EditProjectLoading) return;
     _selectedAttachments.remove(input);
     _emitAttachmentsUpdated();
   }
@@ -106,6 +106,6 @@ class EditMemoryCubit extends Cubit<EditMemoryState> {
     _keptAttachments = [];
     _selectedAttachments.clear();
     _initialAttachmentIds = {};
-    emit(const EditMemoryInitial());
+    emit(const EditProjectInitial());
   }
 }

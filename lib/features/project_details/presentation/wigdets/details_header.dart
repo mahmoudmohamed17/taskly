@@ -2,9 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/models/project_model.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../../../core/models/task_model.dart';
 
 class DetailsHeader extends StatelessWidget {
   const new({
@@ -12,7 +12,7 @@ class DetailsHeader extends StatelessWidget {
     required this.model,
   });
 
-  final TaskModel model;
+  final ProjectModel model;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class DetailsHeader extends StatelessWidget {
         ),
         12.verticalSpace,
         Text(
-          model.title,
+          model.name,
           style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         4.verticalSpace,

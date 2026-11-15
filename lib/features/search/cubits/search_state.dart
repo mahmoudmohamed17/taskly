@@ -16,7 +16,7 @@ final class SearchLoading extends SearchState {
 
 /// At least one result was found for the current [query] / [activeCategory].
 final class SearchLoaded extends SearchState {
-  final List<TaskModel> results;
+  final List<ProjectModel> results;
   final String query;
   final ProjectCategory? activeCategory;
 

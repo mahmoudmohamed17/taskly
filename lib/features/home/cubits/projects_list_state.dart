@@ -9,7 +9,7 @@ final class ProjectsListLoading extends ProjectsListState {
 }
 
 final class ProjectsListLoaded extends ProjectsListState {
-  final List<TaskModel> projects;
+  final List<ProjectModel> projects;
   final ProjectCategory? activeCategory;
 
   const ProjectsListLoaded({

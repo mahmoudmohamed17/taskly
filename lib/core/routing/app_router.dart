@@ -4,16 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/home/cubits/projects_list_cubit.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
-import '../../features/task_details/presentation/cubits/edit_memory_cubit.dart';
-import '../../features/task_details/presentation/cubits/memory_details_cubit.dart';
-import '../../features/task_details/presentation/screens/edit_task_screen.dart';
-import '../../features/task_details/presentation/screens/task_details_screen.dart';
+import '../../features/project_details/presentation/cubits/edit_project_cubit.dart';
+import '../../features/project_details/presentation/cubits/project_details_cubit.dart';
+import '../../features/project_details/presentation/screens/edit_project_screen.dart';
+import '../../features/project_details/presentation/screens/project_details_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
 import '../../features/search/presentation/screens/voice_search_results_screen.dart';
 import '../cubits/app_flow_cubit.dart';
 import '../di/di.dart';
-import '../models/task_model.dart';
+import '../models/project_model.dart';
 import 'app_routes.dart';
 import 'go_router_listenable_builder.dart';
 import 'page_transition_builder.dart';
@@ -50,24 +50,26 @@ class AppRouter {
           builder: (context, state) => const VoiceSearchResultsScreen(),
         ),
         _route(
-          AppRoutes.taskDetails,
+          AppRoutes.projectDetails,
           transition: PageTransitionType.fadeSlide,
           builder: (context, state) {
-            final model = state.extra as TaskModel;
+            final model = state.extra as ProjectModel;
+
             return BlocProvider(
-              create: (_) => getIt<MemoryDetailsCubit>()..watch(model.id),
-              child: TaskDetailsScreen(model: model),
+              create: (_) => getIt<ProjectDetailsCubit>()..watch(model.id),
+              child: ProjectDetailsScreen(model: model),
             );
           },
         ),
         _route(
-          AppRoutes.taskEdit,
+          AppRoutes.projectEdit,
           transition: PageTransitionType.fadeSlide,
           builder: (context, state) {
-            final model = state.extra as TaskModel;
+            final model = state.extra as ProjectModel;
+
             return BlocProvider(
-              create: (_) => getIt<EditMemoryCubit>(),
-              child: EditTaskScreen(model: model),
+              create: (_) => getIt<EditProjectCubit>(),
+              child: EditProjectScreen(model: model),
             );
           },
         ),
