@@ -1,11 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_localization/easy_localization.dart' as context;
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../../core/models/project_model.dart';
+import '../../../../core/utils/app_assets.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/project_card.dart';
@@ -21,17 +22,45 @@ class ProjectsList extends StatelessWidget {
     return BlocBuilder<ProjectsListCubit, ProjectsListState>(
       builder: (context, state) {
         return switch (state) {
-          ProjectsListLoading() => _buildLoading(context),
-          ProjectsListLoaded(:final projects) => _buildLoaded(context, projects),
-          ProjectsListError(:final message) => _buildError(context, message),
+          ProjectsListLoading() => const _LoadingProjects(),
+          ProjectsListLoaded(:final projects) => projects.isEmpty ? const _EmptyList() : _LoadedProjects(projects),
+          ProjectsListError(:final message) => _FailedProject(message),
         };
       },
     );
   }
+}
 
-  Widget _buildLoaded(BuildContext context, List<ProjectModel> projects) {
-    if (projects.isEmpty) return _empty(context);
+class _EmptyList extends StatelessWidget {
+  const new();
 
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: 8,
+      children: [
+        24.verticalSpace,
+        Image.asset(
+          AppImages.noProjects,
+          width: double.infinity,
+          height: 300.h,
+        ),
+        Text(
+          context.tr(AppStrings.homeNoTasks),
+          style: context.textTheme.labelLarge,
+        ),
+      ],
+    );
+  }
+}
+
+class _LoadedProjects extends StatelessWidget {
+  final List<ProjectModel> projects;
+
+  const _LoadedProjects(this.projects);
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       spacing: 12.h,
       mainAxisSize: MainAxisSize.min,
@@ -39,70 +68,61 @@ class ProjectsList extends StatelessWidget {
         ProjectsListHeader(count: projects.length),
         Column(
           spacing: 8.h,
-          children: projects
-              .take(7)
-              .map(
-                (item) => ProjectCard(item: item),
-              )
-              .toList(),
+          children: projects.take(7).map((item) => ProjectCard(item: item)).toList(),
         ),
       ],
     );
   }
+}
 
-  Widget _buildLoading(BuildContext context) {
+class _LoadingProjects extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
     return SkeletonizerWidget(
       child: Column(
         spacing: 12.h,
         mainAxisSize: MainAxisSize.min,
         children: [
           const ProjectsListHeader(),
-          ...List.generate(3, (_) => ProjectCard(item: ProjectModel.mock())),
-        ],
-      ),
-    );
-  }
-
-  Widget _empty(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: context.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: context.colorScheme.outlineVariant),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 16,
-        children: [
-          const FaIcon(FontAwesomeIcons.lightbulb),
-          Text(
-            context.tr(AppStrings.homeNoTasks),
-            style: context.textTheme.labelMedium,
-            textAlign: TextAlign.center,
+          GridView.count(
+            crossAxisCount: 2,
+            childAspectRatio: 0.8,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            shrinkWrap: true,
+            children: List.generate(3, (_) => ProjectCard(item: ProjectModel.mock())),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildError(BuildContext context, String message) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: context.colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: context.colorScheme.error.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        context.tr(message),
-        style: context.textTheme.labelMedium?.copyWith(
-          color: context.colorScheme.onErrorContainer,
+class _FailedProject extends StatelessWidget {
+  final String message;
+  const new(this.message);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: 8,
+      children: [
+        24.verticalSpace,
+        FaIcon(
+          FontAwesomeIcons.circleExclamation,
+          color: context.colorScheme.error,
+          size: 28.sp,
         ),
-        textAlign: TextAlign.center,
-      ),
+        Text(
+          context.tr(message),
+          style: context.textTheme.labelMedium?.copyWith(
+            color: context.colorScheme.onErrorContainer,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }
